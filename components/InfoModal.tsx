@@ -9,14 +9,34 @@ interface InfoModalProps {
 const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
   const modalRef = useRef<HTMLDivElement>(null);
 
-  // Close on escape key
+  // Close on escape key and prevent background scroll
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
-  }, [onClose]);
+    // Add/remove class to body to prevent scroll
+    if (isOpen) {
+      document.body.classList.add('modal-open');
+    } else {
+      document.body.classList.remove('modal-open');
+    }
+    return () => {
+      window.removeEventListener('keydown', handleEsc);
+      document.body.classList.remove('modal-open');
+    };
+  }, [onClose, isOpen]);
+// Prevent background scroll when modal is open, but allow modal content to scroll
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  const styleId = 'modal-open-style';
+  if (!document.getElementById(styleId)) {
+    const style = document.createElement('style');
+    style.id = styleId;
+    style.innerHTML = `body.modal-open { overflow: hidden !important; }
+      .modal-scrollable-content { overscroll-behavior: contain; }`;
+    document.head.appendChild(style);
+  }
+}
 
   // Close on click outside
   const handleBackdropClick = (e: React.MouseEvent) => {
@@ -28,13 +48,19 @@ const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
-    <div 
+    <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200"
       onClick={handleBackdropClick}
+      onWheel={e => e.stopPropagation()}
+      onScroll={e => e.stopPropagation()}
+      tabIndex={-1}
+      style={{ overscrollBehavior: 'contain' }}
     >
-      <div 
+      <div
         ref={modalRef}
         className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-200"
+        onWheel={e => e.stopPropagation()}
+        onScroll={e => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-slate-800">
@@ -53,7 +79,7 @@ const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
         </div>
 
         {/* Scrollable Content */}
-        <div className="overflow-y-auto p-6 space-y-8 custom-scrollbar">
+  <div className="overflow-y-auto p-6 space-y-8 custom-scrollbar modal-scrollable-content">
           
           {/* Eligibility */}
           <section className="space-y-3">
@@ -68,7 +94,7 @@ const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
               <ul className="list-disc list-inside text-slate-400 space-y-1 pl-2">
                 <li>Deluxe: 1 Code</li>
                 <li>Limited: 2 Codes</li>
-                <li>Ultimate: 4 Additional Codes</li>
+                <li>Ultimate: 4 Codes</li>
               </ul>
               <p className="mt-2 text-slate-500 italic">
                 Purchases made after this date received Llamas instead of friend codes.
@@ -120,6 +146,24 @@ const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
 
         </div>
         
+        {/* Credits Section */}
+        <div className="px-6 pb-2 pt-4">
+          <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-4 text-xs text-slate-400 text-center">
+            <span className="block mb-1 font-semibold text-slate-300">Credits</span>
+            Based on the work described in
+            <a
+              href="https://docs.google.com/document/u/0/d/15rqfzS2Qh0yopzMypVUtpku2DaVSl_Pm3Lw5RaVdo58"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-indigo-400 underline hover:text-indigo-300 ml-1"
+            >
+              this document
+            </a>.
+            <br />
+            This web app helps you check and retrieve your Fortnite: Save the World (STW) Founder Friend Codes from your Epic Games account. It works entirely in your browser—no sign-up, no downloads, and no data is stored.
+          </div>
+        </div>
+
         {/* Footer */}
         <div className="p-6 border-t border-slate-800 bg-slate-950/30 rounded-b-2xl flex justify-end">
           <button 
