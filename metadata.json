@@ -1,0 +1,5 @@
+{
+  "name": "Founder Code Checker",
+  "description": "A utility to check for Fortnite Founder Codes via the Epic Games API.",
+  "requestFramePermissions": []
+}
