@@ -1,10 +1,11 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { exchangeAuthCodeForToken, fetchFriendCodes } from './services/epicService';
 import { FriendCode, LoadingState, CodeType } from './types';
 import StepIndicator from './components/StepIndicator';
 import CodeResult from './components/CodeResult';
-import { ExternalLink, ShieldCheck, AlertCircle, Search, Terminal, Gamepad2, Monitor, Key, User, Lock, ArrowRight } from 'lucide-react';
+import InfoModal from './components/InfoModal';
+import { ExternalLink, ShieldCheck, AlertCircle, Search, Terminal, Gamepad2, Monitor, Key, User, Lock, ArrowRight, HelpCircle } from 'lucide-react';
 
 const EPIC_AUTH_URL = "https://epicgames.com/id/api/redirect?clientId=ec684b8c687f479fadea3cb2ad83f5c6&responseType=code";
 
@@ -19,6 +20,7 @@ const App: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [useCorsProxy, setUseCorsProxy] = useState<boolean>(true);
+  const [showInfoModal, setShowInfoModal] = useState(false);
 
   // Data State
   const [authCode, setAuthCode] = useState('');
@@ -27,6 +29,15 @@ const App: React.FC = () => {
   const [fetchedCodes, setFetchedCodes] = useState<FriendCode[] | null>(null);
 
   const resultsRef = useRef<HTMLDivElement>(null);
+
+  // Check session storage on mount to see if we should show the guide
+  useEffect(() => {
+    const hasSeenGuide = sessionStorage.getItem('hasSeenGuide');
+    if (!hasSeenGuide) {
+      setShowInfoModal(true);
+      sessionStorage.setItem('hasSeenGuide', 'true');
+    }
+  }, []);
 
   const handleAuthRedirect = () => {
     window.open(EPIC_AUTH_URL, '_blank');
@@ -120,17 +131,59 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen w-full bg-slate-950 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black flex flex-col items-center py-12 px-4 md:px-6">
       
+      {/* Styles for animated waterfall button */}
+      <style>{`
+        @keyframes waterfall {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        .animate-waterfall {
+          background-size: 300% 300%;
+          animation: waterfall 4s ease infinite;
+        }
+      `}</style>
+
+      <InfoModal isOpen={showInfoModal} onClose={() => setShowInfoModal(false)} />
+
       {/* Header */}
-      <header className="mb-10 text-center">
+      <header className="mb-10 text-center relative w-full max-w-2xl">
+        <div className="absolute right-0 top-0 hidden md:block">
+           <button 
+            onClick={() => setShowInfoModal(true)}
+            className="relative group p-[1px] rounded-full overflow-hidden"
+          >
+            <span className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-500 animate-waterfall"></span>
+            <div className="relative flex items-center gap-2 text-xs font-bold text-white bg-slate-950 hover:bg-slate-900 transition-colors px-4 py-2 rounded-full">
+              <HelpCircle size={16} className="text-indigo-400 group-hover:text-indigo-300" />
+              <span>Guide & FAQ</span>
+            </div>
+          </button>
+        </div>
+
         <div className="inline-flex items-center justify-center p-3 bg-indigo-500/10 rounded-full mb-4 ring-1 ring-indigo-500/50 shadow-[0_0_30px_rgba(99,102,241,0.2)]">
           <Terminal className="text-indigo-400 w-8 h-8" />
         </div>
         <h1 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-slate-400 tracking-tight mb-2">
           Founder Code Checker
         </h1>
-        <p className="text-slate-500 max-w-lg mx-auto">
+        <p className="text-slate-500 max-w-lg mx-auto mb-4">
           Securely query the Epic Games API to retrieve active or redeemed Founder Friend Codes.
         </p>
+        
+        {/* Mobile Guide Button */}
+        <div className="md:hidden flex justify-center">
+          <button 
+            onClick={() => setShowInfoModal(true)}
+            className="relative group p-[1px] rounded-full overflow-hidden"
+          >
+             <span className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-500 animate-waterfall"></span>
+             <div className="relative flex items-center gap-2 text-xs font-bold text-white bg-slate-950 hover:bg-slate-900 transition-colors px-4 py-2 rounded-full">
+               <HelpCircle size={14} className="text-indigo-400" />
+               <span>Read Guide & FAQ</span>
+             </div>
+          </button>
+        </div>
       </header>
 
       {/* Step Indicator */}
