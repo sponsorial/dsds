@@ -1,6 +1,9 @@
 
 
+
 # Fortnite STW Founder Friend Codes Finder
+
+**Based on the work described in [this document](https://docs.google.com/document/u/0/d/15rqfzS2Qh0yopzMypVUtpku2DaVSl_Pm3Lw5RaVdo58).**
 
 This web app helps you check and retrieve your Fortnite: Save the World (STW) Founder Friend Codes from your Epic Games account. It works entirely in your browser—no sign-up, no downloads, and no data is stored.
 
